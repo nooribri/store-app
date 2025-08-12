@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <link rel="stylesheet" href="image.png">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo&display=swap');
+
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Cairo', sans-serif;
+      direction: rtl;
+      background-color: #fff;
+      margin: 0; padding: 0 10px;
+    }
+    h2 { text-align: center; margin-top: 20px; }
+    form {
+      background: #a1e1e0;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #a40a0a;
+      max-width: 600px;
+      margin: 20px auto;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    input, button {
+      padding: 14px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background-color: green;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover { background-color: darkgreen; }
+    .search-container {
+      text-align: center;
+      margin: 20px auto;
+    }
+    .search-container input {
+      padding: 14px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      width: 300px;
+      background-image: url('https://cdn-icons-png.flaticon.com/512/622/622669.png');
+      background-size: 18px;
+      background-repeat: no-repeat;
+      background-position: 10px center;
+      padding-right: 35px;
+    }
+    table {
+      width: 100%;
+      background: #fff;
+      margin: 20px auto;
+      border-collapse: collapse;
+      box-shadow: 0 0 10px #ccc;
+    }
+    th, td {
+      padding: 10px;
+      border: 1px solid #ccc;
+      text-align: center;
+    }
+    th { background-color: #007bff; color: white; }
+    .actions button { margin: 0 2px; }
+    .small-btn {
+      padding: 6px 12px;
+      font-size: 14px;
+      border-radius: 5px;
+      background-color: #c651b5;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    .small-btn:hover { background-color: #a27dd6; }
+    .export-buttons {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .footer-button {
+      text-align: center;
+      margin: 25px;
+    }
+    #messageBox {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background-color: #28a745;
+      color: white;
+      padding: 15px 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      font-size: 16px;
+      z-index: 9999;
+      display: none;
+    
+    }
+   @media print {
+  form,
+  .tools,
+  .export-buttons,
+  .footer-button,
+  .search-container,
+  th:last-child,
+  td:last-child,
+  #searchInput,
+  .back-button,
+  footer,
+  .action-column,
+  .no-print {
+    display: none !important;
+  }
+}
+
+   .delete-button {
+  background-color: #dc3545;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.delete-button:hover {
+  background-color: #bd2130;
+
+}
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
+.top-section {
+  position: relative;
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.right-text {
+  position: absolute;
+  top: 0;
+  right: 20px;
+  text-align: right;
+  line-height: 1.5;
+}
+
+.right-text h2,
+.right-text h3,
+.right-text h4 {
+  margin: 0;
+  padding: 3px 0;
+}
+
+.logo-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.oman-logo {
+  width: 100px;
+  height: auto;
+  margin-bottom: 10px;
+}
+
+.title-below-logo {
+  margin: 3px 0;
+  font-weight: bold;
+}
+
+
+  </style>
+</head>
+<body>
+
+ <div class="top-section">
+  <div class="right-text">
+    <h2>سلطنة عمان</h2>
+    <h3>هيئة حماية المستهلك</h3>
+    <h4>إدارة حماية المستهلك بمحافظة الظاهرة</h4>
+  </div>
+
+  <div class="logo-container">
+    <img src="image.png" alt="شعار سلطنة عمان" class="logo">
+    <h3 class="title-below-logo">قائمة جرد موجودات المخزن</h3>
+    <h4 class="title-below-logo">المخزن</h4>
+  </div>
+</div>
+
+
+
+  <div class="container">
+    <div class="inventory-info">بعهدة: قسم الشؤون الإدارية والمالية
+    
+  <form id="storeForm">
+  <label for="itemNumber">رقم المادة</label>
+  <input type="text" id="itemNumber">
+
+  <label for="itemName">اسم المادة</label>
+  <input type="text" id="itemName">
+
+  <label for="unit">الوحدة</label>
+  <input type="text" id="unit">
+
+  <label for="bookBalance"> الدفتري</label>
+  <input type="number" id="bookBalance">
+
+  <label for="actualBalance"> الفعلي</label>
+  <input type="number" id="actualBalance">
+
+  <label for="shortage">العجز</label>
+  <input type="number" id="shortage">
+
+  <label for="increase">الزيادة</label>
+  <input type="number" id="increase">
+
+  <label for="estimatedUnitValue">القيمة التقديرية للوحدة</label>
+  <input type="number" id="estimatedUnitValue">
+
+  <label for="totalEstimatedValue">القيمة الإجمالية</label>
+  <input type="number" id="totalEstimatedValue">
+
+  <label for="startDate">تاريخ بدء الجرد</label>
+  <input type="date" id="startDate">
+
+  <label for="endDate">تاريخ انتهاء الجرد</label>
+  <input type="date" id="endDate">
+
+  <button type="submit">إرسال البيانات</button>
+   <button type="button" id="updateBtn" style="display:none;" onclick="updateAsset()">✅ تحديث</button>
+   </form>
+      
+        </body>
+        </html>
+        </div>
+
+      <div style="text-align: center; margin: 20px 0;">
+      <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="🔍 ابحث عن أصل..."
+      style="padding: 10px; width: 30%; border: 1px solid #ccc; border-radius: 5px;">
+      </div>
+  
+      <div class="container no-print">
+      <label for="fromDate" class="no-print">من تاريخ:</label>
+      <input type="date" id="fromDate" class="no-print" />
+
+      <label for="toDate" class="no-print">إلى تاريخ:</label>
+      <input type="date" id="toDate" class="no-print" />
+
+      <button class="no-print" onclick="filterByDateRange()">فلترة حسب التاريخ</button>
+
+     </div>
+
+  
+   <script>
+
+   function filterByDateRange() {
+  const startDateInput = document.getElementById('fromDate').value;
+  const endDateInput = document.getElementById('toDate').value;
+  const start = new Date(startDateInput);
+  const end = new Date(endDateInput);
+
+  if (isNaN(start) || isNaN(end)) {
+      alert('يرجى تحديد تاريخ بدء وتاريخ انتهاء صالحين.');
+      return;
+  }
+
+  const tbody = document.getElementById('dataTableBody');
+  tbody.innerHTML = '';
+
+  const filtered = assetsData.filter(asset => {
+      const assetDate = new Date(asset["تاريخ بدء الجرد"]);
+      return assetDate >= start && assetDate <= end;
+  });
+
+  if (filtered.length === 0) {
+      const row = document.createElement('tr');
+      row.innerHTML = `<td colspan="12" style="text-align:center; color:red;">لا توجد بيانات في هذا النطاق الزمني</td>`;
+      tbody.appendChild(row);
+      return;
+  }
+
+  filtered.forEach((asset, index) => {
+      const row = document.createElement('tr');
+      row.innerHTML = `
+          <td>${asset["رقم المادة"]}</td>
+          <td>${asset["اسم المادة"]}</td>
+          <td>${asset["الوحدة"]}</td>
+          <td>${asset["الدفتري"]}</td>
+          <td>${asset[" الفعلي"]}</td>
+          <td>${asset["العجز"]}</td>
+          <td>${asset["الزيادة"]}</td>
+          <td>${asset["القيمة التقديرية للوحدة"]}</td>
+          <td>${asset["القيمة الإجمالية"]}</td>
+          <td>${asset["تاريخ بدء الجرد"]}</td>
+          <td>${asset["تاريخ انتهاء الجرد"]}</td>
+          <td>
+              <button onclick="editAsset(${index})">✏️</button>
+              <button onclick="deleteAsset(${index})">🗑️</button>
+          </td>
+      `;
+      document.getElementById('dataTableBody').appendChild(row);
+  });
+}
+   
+   </script>
+
+   <table id="dataTable">
+  <thead>
+    <tr>
+      <th rowspan="2">رقم المادة</th>
+      <th rowspan="2">اسم المادة</th>
+      <th rowspan="2">الوحدة</th>
+      <th colspan="2">الرصيد</th>
+      <th colspan="2">الفرق</th>
+      <th colspan="2">ملاحظات </th>
+      <th rowspan="2">تاريخ بدء الجرد</th>
+      <th rowspan="2">تاريخ انتهاء الجرد</th>
+      <th rowspan="2">إجراء</th>
+    </tr>
+    <tr>
+      <th>الدفتري</th>
+      <th>الفعلي</th>
+      <th>العجز</th>
+      <th>الزيادة</th>
+      <th>القيمة التقديرية للوحدة</th>
+      <th>القيمة الإجمالية</th>
+    </tr>
+  </thead>
+  <tbody id="dataTableBody"></tbody>
+</table>
+
+ <div class="export-buttons">
+    <button onclick="window.print()">
+      <i class="fas fa-print"></i> طباعة
+    </button>
+    <button onclick="downloadExcel()">
+      <i class="fas fa-file-excel"></i> Excel
+    </button>
+    <button onclick="exportToWord()">
+      <i class="fas fa-file-word"></i> Word
+    </button>
+  </div>
+  </div>
+
+  <div style="text-align: center;">
+    <a href="javascript:history.back()" class="back-button">
+      <i class="fas fa-arrow-right"></i> الرجوع
+    </a>
+  </div>
+
+  <footer style="width: 15cm; margin: 50px auto 0; padding: 2px; background-color: #ebe4e5; border-radius: 5px; text-align: center;">
+  <p style="margin-top: 15px; color: #555;">© 2025 جميع الحقوق محفوظة - إدارة حماية المستهلك بمحافظة الظاهرة</p>
+</footer>
+
+<!-- صندوق رسالة النجاح -->
+<div id="messageBox" style="display: none;"></div>
+
+
+<script>
+  const scriptURL = "https://script.google.com/macros/s/AKfycbx2cTb66bi1YKdpevpEFg7rREQYqYVrG1XiKSLjtGFHyVg1moWU2b7etzpwdeNWR-cs/exec";  // تأكد من صحة الرابط هنا
+
+let assetsData = []; // مصفوفة لتخزين البيانات من جوجل شيت
+let isEditMode = false;
+let editMaterialNumber = null;
+
+function showMessage(msg, type = "success") {
+  const box = document.getElementById("messageBox");
+  box.textContent = msg;
+  box.style.backgroundColor = type === "error" ? "#dc3545" : "#28a745";
+  box.style.display = "block";
+  setTimeout(() => { box.style.display = "none"; }, 4000);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById("storeForm");
+
+  if (form) {
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      const data = {
+        item: {
+          "رقم المادة": document.getElementById("itemNumber").value.trim(),
+          "اسم المادة": document.getElementById("itemName").value.trim(),
+          "الوحدة": document.getElementById("unit").value.trim(),
+          " الدفتري": document.getElementById("bookBalance").value.trim(),
+          "الفعلي": document.getElementById("actualBalance").value.trim(),
+          "العجز": document.getElementById("shortage").value.trim(),
+          "الزيادة": document.getElementById("increase").value.trim(),
+          "القيمة التقديرية للوحدة": document.getElementById("estimatedUnitValue").value.trim(),
+          "القيمة الإجمالية": document.getElementById("totalEstimatedValue").value.trim(),
+          "تاريخ بدء الجرد": document.getElementById("startDate").value,
+          "تاريخ انتهاء الجرد": document.getElementById("endDate").value
+        },
+        operation: isEditMode ? "edit" : "add"  // تغيير العملية بناءً على وضع التحرير
+      };
+
+      // إذا كان في وضع تعديل، إضافة الرقم التسلسلي للمادة
+      if (isEditMode) {
+        data.item["رقم المادة"] = editMaterialNumber;
+      }
+
+      // التحقق من وجود الحقول الأساسية
+      if (!data.item["رقم المادة"] || !data.item["اسم المادة"] || !data.item["الوحدة"]) {
+        showMessage("❌ الرجاء ملء جميع الحقول المطلوبة", "error");
+        return;
+      }
+
+      // إرسال البيانات إلى Google Apps Script
+      submitFormData(data);  // استخدام دالة جديدة مع async/await
+    });
+  }
+});
+
+async function submitFormData(data) {
+  try {
+    const response = await fetch(scriptURL, {
+      method: 'POST',
+      body: JSON.stringify(data),
+      headers: {
+        'Content-Type': 'application/json',
+      }
+    });
+
+    if (!response.ok) {
+      // إذا كانت الاستجابة غير ناجحة، إظهار حالة الخطأ
+      throw new Error(`HTTP error! Status: ${response.status}`);
+    }
+
+    const result = await response.json();
+    console.log("Response:", result);  // عرض النتيجة في الكونسول
+
+    // التأكد من وجود رسالة
+    if (result.message) {
+      showMessage(result.message || "تمت العملية بنجاح");
+    } else {
+      showMessage("تمت العملية بنجاح");
+    }
+
+    loadData();  // إعادة تحميل البيانات بعد العملية
+    document.getElementById("storeForm").reset();  // إعادة تعيين النموذج بعد النجاح
+    isEditMode = false;  // إعادة الوضع إلى "إضافة"
+  } catch (error) {
+    // في حال فشل الاتصال، عرض الرسالة التفصيلية
+    console.error("Error:", error);
+    showMessage(`❌ فشل الاتصال مع السكربت: ${error.message}`, "error");
+  }
+}
+
+  // دالة لتحميل البيانات
+function loadData() {
+  fetch(scriptURL)
+    .then(res => res.json())
+    .then(data => {
+      assetsData = data.assets || [];  // التأكد من أن المصفوفة تم تحميلها بنجاح
+      const tbody = document.getElementById("dataTableBody");
+      tbody.innerHTML = "";  // مسح المحتوى الحالي للجدول
+      data.assets.forEach(asset => {  // تغيير item إلى asset
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${asset["رقم المادة"]}</td>
+          <td>${asset["اسم المادة"]}</td>
+          <td>${asset["الوحدة"]}</td>
+          <td>${asset["الدفتري"]}</td>
+          <td>${asset["الفعلي"]}</td>
+          <td>${asset["العجز"]}</td>
+          <td>${asset["الزيادة"]}</td>
+          <td>${asset["القيمة التقديرية للوحدة"]}</td>
+          <td>${asset["القيمة الإجمالية"]}</td>
+          <td>${asset["تاريخ بدء الجرد"]}</td>
+          <td>${asset["تاريخ انتهاء الجرد"]}</td>
+          <td>
+            <button onclick="editRow(${asset["رقم المادة"]})">تعديل</button>
+            <button onclick="deleteRow(${asset["رقم المادة"]})">حذف</button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+    })
+    .catch(error => console.error('Error loading data:', error));
+}
+
+  // دالة لتحرير بيانات المخزن
+  function editRow(itemNumber) {
+    const item = assetsData.find(asset => asset["رقم المادة"] === itemNumber);
+    document.getElementById("itemNumber").value = item["رقم المادة"];
+    document.getElementById("itemName").value = item["اسم المادة"];
+    document.getElementById("unit").value = item["الوحدة"];
+    document.getElementById("bookBalance").value = item["الدفتري"];
+    document.getElementById("actualBalance").value = item["الفعلي"];
+    document.getElementById("shortage").value = item["العجز"];
+    document.getElementById("increase").value = item["الزيادة"];
+    document.getElementById("estimatedUnitValue").value = item["القيمة التقديرية للوحدة"];
+    document.getElementById("totalEstimatedValue").value = item["القيمة الإجمالية"];
+    document.getElementById("startDate").value = item["تاريخ بدء الجرد"];
+    document.getElementById("endDate").value = item["تاريخ انتهاء الجرد"];
+
+    isEditMode = true;
+    editMaterialNumber = item["رقم المادة"];
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // دالة لحذف المادة
+  function deleteRow(itemNumber) {
+    const data = {
+      operation: "delete",
+      itemNumber: itemNumber
+    };
+
+    fetch(scriptURL, {
+  method: 'POST',
+  body: JSON.stringify(data),
+  headers: {
+    'Content-Type': 'application/json',
+  }
+})
+  .then(res => res.json())
+  .then(data => {
+    showMessage(data.message || "تم الحذف بنجاح");
+    loadData(); // إعادة تحميل البيانات بعد الحذف
+  })
+  .catch(error => {
+    console.error("Error!", error);
+    showMessage("❌ حدث خطأ في الحذف", "error");
+  });
+  }
+
+  // تصدير البيانات إلى Excel
+  function downloadExcel() {
+    const table = document.getElementById("dataTable");
+    const workbook = XLSX.utils.table_to_book(table, { sheet: "المخزن" });
+    XLSX.writeFile(workbook, "المخزن.xlsx");
+  }
+
+  // تصدير البيانات إلى Word
+function exportToWord(filename = "تقرير_المخزن.doc") {
+  const rows = assetsData.map(asset => `
+    <tr>
+      <td>${asset["رقم المادة"]}</td>
+      <td>${asset["اسم المادة"]}</td>
+      <td>${asset["الوحدة"]}</td>
+      <td>${asset["الدفتري"]}</td>
+      <td>${asset["الفعلي"]}</td>
+      <td>${asset["العجز"]}</td>
+      <td>${asset["الزيادة"]}</td>
+      <td>${asset["القيمة التقديرية للوحدة"]}</td>
+      <td>${asset["القيمة الإجمالية"]}</td>
+      <td>${asset["تاريخ بدء الجرد"]}</td>
+      <td>${asset["تاريخ انتهاء الجرد"]}</td>
+    </tr>`).join("");
+
+  const table = `
+    <table border='1' dir='rtl' style='border-collapse:collapse;text-align:center;width:100%'>
+      <thead>
+        <tr>
+          <th>رقم المادة</th>
+          <th>اسم المادة</th>
+          <th>الوحدة</th>
+          <th>الدفتري</th>
+          <th>الفعلي</th>
+          <th>العجز</th>
+          <th>الزيادة</th>
+          <th>القيمة التقديرية للوحدة</th>
+          <th>القيمة الإجمالية</th>
+          <th>تاريخ بدء الجرد</th>
+          <th>تاريخ انتهاء الجرد</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+
+  const fullHtml = `
+    <html dir="rtl" lang="ar">
+      <head><meta charset="utf-8" /></head>
+      <body>
+        <h2 style="text-align:center;">تقرير المخزن</h2>
+        ${table}
+      </body>
+    </html>`;
+
+  const blob = new Blob(['\ufeff', fullHtml], { type: 'application/msword' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = filename;
+  link.click();
+}
+
+  // دالة البحث لتصفية جدول المخزن
+  document.getElementById("searchInput").addEventListener("input", function () {
+    const filter = this.value.toLowerCase();
+    const rows = document.querySelectorAll("#dataTable tbody tr");
+    rows.forEach(row => {
+      const match = Array.from(row.children).some(cell =>
+        cell.textContent.toLowerCase().includes(filter)
+      );
+      row.style.display = match ? "" : "none";
+    });
+  });
+
+</script>
+</html>
